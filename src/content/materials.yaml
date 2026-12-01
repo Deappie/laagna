@@ -553,3 +553,20 @@ posts:
         file: "tunnitoo-andmebaasid.pdf"
         label: "Rühmatöö: andmebaasid (nimekiri, reeglid ja küsimused; esitlus saata: mtsopo@taltech.ee)"
 
+  - title: "12. tund: söökla server saab andmebaasi"
+    course: 11it
+    date: 2026-12-01
+    text: "Tunni esimesed 30 minutit lõpetame eelmise korra esitlusi. Siis paneme söökla serveri hoidma arvustusi SQLite'i andmebaasis: massiiv kaob koodist ja GET, POST ning DELETE loevad ja kirjutavad faili sookla.db. Kui server nüüd taaskäivitub, on kõik arvustused alles. Näeme ka, kuidas üks pahatahtlik päring võib kustutada kõik arvustused ja kuidas ?-märk selle eest kaitseb.\nKui sul pole 9. tunni projekti, laadi alla algfailid. Kui kasutad oma projekti, kopeeri ZIP-ist oma projekti peakausta fail kontrolli.mjs.\nKodutöö: ava PDF nupuga „Vaata“, täida lahtrid otse veebis, vajuta „Laadi täidetud PDF alla“ ja saada fail aadressile mtsopo@taltech.ee hiljemalt 07.12 kell 23.59."
+    items:
+      - type: pdf
+        file: "sqlite-konspekt.pdf"
+        label: "Konspekt: söökla server saab andmebaasi"
+      - type: pdf
+        file: "tunnijuhend-sqlite.pdf"
+        label: "Tunnijuhend: söökla server SQLite'i peale"
+      - type: file
+        file: "tunnitoo-sqlite.zip"
+        label: "Algfailid: söökla projekt 9. tunni lõpust koos failiga kontrolli.mjs"
+      - type: pdf
+        file: "kodutoo-sqlite.pdf"
+        label: "Kodutöö: söökla server ja SQLite (täida veebis ja saada 07.12 kell 23.59: mtsopo@taltech.ee)"
