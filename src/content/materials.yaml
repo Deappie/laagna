@@ -251,6 +251,21 @@ posts:
         url: "https://www.submarinecablemap.com/"
         label: "Merealuste internetikaablite kaart (teema 1, inglise keeles)"
 
+  - title: "12. tund: DNS, HTTP ja HTTPS"
+    course: 10it
+    date: 2026-12-01
+    text: "Ruuterid tunnevad ainult numbreid, aga sina kirjutad aadressiribale youtube.com. Kes teeb nimest IP-aadressi? Täna vaatame, kuidas DNS aadressi üles leiab, mida brauser ja server HTTP-s teineteisele ütlevad, mida tähendavad 404 ja 500 ning mida lukk aadressiribal päriselt kaitseb ja mida mitte. Õpid ka petulinki ära tundma: aadressi tuleb lugeda paremalt vasakule.\nTunnitöö: ava PDF nupuga „Vaata“, täida lahtrid otse veebis, vajuta „Laadi täidetud PDF alla“ ja saada fail tunni lõpus aadressile mtsopo@taltech.ee.\nKodutöö: täida samamoodi ja saada hiljemalt 07.12 kell 23.59. 2. ülesande jaoks on vaja arvutit."
+    items:
+      - type: pdf
+        file: "internet-2-konspekt.pdf"
+        label: "Konspekt: kuidas internet töötab, 2. osa"
+      - type: pdf
+        file: "tunnitoo-internet-2.pdf"
+        label: "Tunnitöö: DNS, HTTP ja HTTPS (täida veebis ja saada tunni lõpus: mtsopo@taltech.ee)"
+      - type: pdf
+        file: "kodutoo-internet-2.pdf"
+        label: "Kodutöö: DNS, HTTP ja HTTPS (täida veebis ja saada 07.12 kell 23.59: mtsopo@taltech.ee)"
+
   - title: "1. tund: HTML-i alused"
     course: 11it
     date: 2026-09-08
@@ -537,3 +552,4 @@ posts:
       - type: pdf
         file: "tunnitoo-andmebaasid.pdf"
         label: "Rühmatöö: andmebaasid (nimekiri, reeglid ja küsimused; esitlus saata: mtsopo@taltech.ee)"
+

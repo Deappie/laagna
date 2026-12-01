@@ -1,9 +1,10 @@
-# Builds the 10IT PDFs for lessons 7-11 in public/files/:
+# Builds the 10IT PDFs for lessons 7-12 in public/files/:
 #   protsessor-konspekt.pdf, kodutoo-protsessor.pdf (fillable),
 #   pildid-heli-konspekt.pdf, kodutoo-pildid.pdf (fillable),
 #   pakkimine-konspekt.pdf, kodutoo-pakkimine.pdf (fillable), internet-konspekt.pdf (old draft of both internet
 #   lessons, to be reworked as part 2) and for lesson 11 internet-1-konspekt.pdf and tunnitoo-internet.pdf
-#   (presentation task).
+#   (presentation task), and for lesson 12 internet-2-konspekt.pdf, tunnitoo-internet-2.pdf and
+#   kodutoo-internet-2.pdf (both fillable).
 # Needs ReportLab (pip install reportlab) and the macOS system fonts Arial and Menlo.
 # Run from the project root: python scripts/tund_10it.py
 # To build only some of them: python scripts/tund_10it.py pildid-heli-konspekt kodutoo-pildid
@@ -1485,6 +1486,452 @@ tunnitoo_internet = [
 ]
 
 
+# ---------------------------------------------------------------- 12. tund: internet, 2. osa
+
+def dns_drawing():
+    d = Drawing(WIDTH, 150)
+
+    def box(x, y, w, h, name, small='', fill=PALE):
+        d.add(Rect(x, y, w, h, rx=6, fillColor=fill, strokeColor=BLUE, strokeWidth=1.2))
+        if small:
+            text(d, x + w / 2, y + h - 14, name, 8.5, NAVY, 'Sans-Bold')
+            text(d, x + w / 2, y + 6, small, 7.2, MUTED)
+        else:
+            text(d, x + w / 2, y + h / 2 - 3, name, 8.5, NAVY, 'Sans-Bold')
+
+    def tag(x, y, n):
+        d.add(Rect(x - 7, y - 6, 14, 12, rx=2, fillColor=YELLOW, strokeColor=NAVY, strokeWidth=0.6))
+        text(d, x, y - 3, n, 7, NAVY, 'Sans-Bold')
+
+    box(5, 58, 80, 34, 'Sinu arvuti', fill=white)
+    box(150, 52, 118, 46, 'Pakkuja DNS-server', 'jätab vastuse meelde')
+    arrow(d, 87, 82, 148, 82)
+    arrow(d, 148, 68, 87, 68)
+    tag(117, 90, '1')
+    tag(117, 60, '5')
+    for (name, small, y), n in zip([('Juurserver', '„küsi .ee serverilt“', 108),
+                                    ('.ee server', '„küsi edu.ee serverilt“', 60),
+                                    ('edu.ee server', '„siin on IP-aadress“', 12)], '234'):
+        box(340, y, 125, 34, name, small, white)
+        arrow(d, 270, 78, 338, y + 21)
+        arrow(d, 338, y + 13, 270, 72)
+        tag(304, (75 + y + 17) / 2, n)
+    return d
+
+
+internet2 = [
+    p('Kuidas internet töötab', title),
+    subtitle('12. tund', 'konspekt, 2. osa'),
+
+    intro_box('See on internetiteema teine osa. Esimeses osas said teada, et igal seadmel on IP-aadress ja et andmed '
+              'liiguvad pakettidena ruuterilt ruuterile. Nüüd vaatame, kuidas arvuti leiab nime järgi aadressi, millest '
+              'brauser ja server omavahel räägivad ja mida tähendab lukk aadressiribal. Lahenda „Proovi ise“ kastid, '
+              'vastused on lõpus.<br/><br/>'
+              '<b>Pärast seda tundi oskad:</b><br/>'
+              '• selgitada, kuidas DNS teeb nimest IP-aadressi ja miks teine kord läheb kiiremini;<br/>'
+              '• leida veebiaadressist omaniku domeeni ja tunda ära petulingi;<br/>'
+              '• lugeda HTTP päringut ja vastust ning tunda ära olekukoodid 200, 301, 403, 404 ja 500;<br/>'
+              '• selgitada, mida HTTPS-i lukk kaitseb ja mida mitte.'),
+
+    p('Eelmise tunni küsimus', h2),
+    p('Eelmisel korral jäi üks küsimus vastamata. Ruuterid tunnevad ainult numbreid: paketi päises on saaja IP-aadress '
+      'ja selle järgi otsustab iga ruuter, kuhu pakett edasi läheb. Sina aga ei kirjuta aadressiribale kunagi numbreid. '
+      'Kirjutad ' + c('youtube.com') + '. Kes teeb nimest numbri?'),
+    p('Mõtle oma telefoni kontaktidele. Tõenäoliselt ei tea sa peast ühegi sõbra numbrit ega peagi teadma. Otsid nime '
+      '„Kati“ ja telefon teab numbrit ise. Internetis teeb sama tööd <b>DNS</b> (<i>Domain Name System</i>, '
+      'domeeninimede süsteem). Annad nime, saad IP-aadressi.'),
+
+    p('Nimi loetakse paremalt vasakule', h2),
+    p('Veebilehe nime nimetatakse <b>domeeniks</b>. Võtame nime ' + c('tahvel.edu.ee') + '. See on nagu postiaadress, '
+      'ainult tagurpidi: kõige suurem osa on lõpus.'),
+    table(['Osa', 'Mis see on'], [
+        [c('ee'), '<b>tippdomeen</b>, Eesti. Teised tippdomeenid on näiteks ' + c('.fi') + ', ' + c('.com')
+         + ' ja ' + c('.org') + '.'],
+        [c('edu.ee'), 'Eesti haridusasutuste domeen'],
+        [c('tahvel.edu.ee'), 'üks kindel teenus selle sees: e-päevik Tahvel'],
+    ], [WIDTH * 0.25, WIDTH * 0.75]),
+    Spacer(1, 6),
+    p('Eestis haldab .ee nimesid Eesti Interneti Sihtasutus. Kui tahad endale nime ' + c('mari.ee') + ', registreerid '
+      'selle ja maksad igal aastal tasu. Igal nimel on üks omanik ja ainult tema otsustab, mida nime ette kirjutada: '
+      + c('www.mari.ee') + ', ' + c('pood.mari.ee') + ', ' + c('minu.pood.mari.ee') + '.'),
+    p('Just sellest reeglist tulevad petulingid. Petis ostab nime ' + c('konto-kontroll.com') + ' ja teeb endale '
+      'aadressi ' + c('swedbank.ee.konto-kontroll.com') + '. Algus paistab nagu pank. Loe aga paremalt: nimi lõpeb '
+      + c('konto-kontroll.com') + '-iga ja see nimi on petise oma. Kõik, mis on sellest vasakul, on tema enda valik.'),
+    note('<b>Kuidas leida omaniku domeeni.</b> Jäta välja ' + c('https://') + '. Siis leia esimene kaldkriips ' + c('/')
+         + ' ja viska ära kõik, mis on sellest paremal. Järele jääb serveri nimi. Selle kaks viimast osa on enamasti '
+         'omaniku domeen: ' + c('uudised.err.ee') + ' → ' + c('err.ee') + '.'),
+    proovi('1', 'Mis on kummagi aadressi omaniku domeen? Kumb viib päris Swedbanki lehele?<br/>'
+                + c('https://www.swedbank.ee.konto-kontroll.com/login') + '<br/>' + c('https://www.swedbank.ee/private')),
+
+    p('Kuidas DNS vastuse leiab', h2),
+    p('Ühtegi suurt raamatut, kus oleks kirjas kõigi maailma nimede aadressid, ei ole olemas. Nimesid on sadu miljoneid '
+      'ja need muutuvad iga päev. DNS on üles ehitatud samamoodi nagu nimi ise: tükkhaaval, paremalt vasakule.'),
+    p('Kui kirjutad ' + c('tahvel.edu.ee') + ' ja arvuti seda nime veel ei tea, küsib ta oma internetiteenuse pakkuja '
+      '<b>DNS-serverilt</b>. See server teeb sinu eest järelepärimise:'),
+    *numbered([
+        'Küsib <b>juurserverilt</b>, kus on ' + c('tahvel.edu.ee') + '. Juurserver seda ei tea, aga teab, kes haldab '
+        '.ee nimesid.',
+        'Küsib .ee serverilt. Ka see ei tea täpset aadressi, aga teab, kes haldab edu.ee nimesid.',
+        'Küsib edu.ee serverilt ja saab lõpuks vastuse: IP-aadressi.',
+        'Annab vastuse sinu arvutile ja jätab selle ka ise meelde.',
+    ]),
+    figure(dns_drawing(), 'Pakkuja DNS-server käib vastuse järel sinu eest kolmes kohas. Sinu arvuti küsib ainult üks '
+                          'kord ja ootab.'),
+    p('Juurservereid on 13 nime all, aga igaühest on palju koopiaid, kokku üle tuhande üle kogu maailma. Kui mõni neist '
+      'või mõni kaabel rikki läheb, vastab lihtsalt mõni teine.'),
+
+    p('Vahemälu: miks teine kord läheb kiiremini', h2),
+    p('Kolm küsimust iga lehe avamiseks oleks raiskamine. Seepärast jätab DNS-server vastuse meelde. Seda mälu nimetatakse '
+      '<b>vahemäluks</b> (ingl <i>cache</i>). Ka sinu arvuti ja brauser hoiavad oma vahemälu. Kui hommikul avab Tahvli '
+      'terve klass, käib kooli DNS-server ahela läbi ainult esimese jaoks. Ülejäänud saavad vastuse kohe.'),
+    p('Igal vastusel on kaasas eluiga sekundites, <b>TTL</b> (<i>time to live</i>). TTL 3600 tähendab: see vastus '
+      'kehtib tund aega, siis küsi uuesti. Miks mitte igavesti? Sest aadressid muutuvad. Kui lehe omanik kolib oma lehe '
+      'uude serverisse, peab maailm uue aadressi millalgi teada saama.'),
+    proovi('2', 'Ühe lehe DNS-vastuse TTL on 600 sekundit ja lehte avatakse kogu aeg. Mitu korda tunnis peab pakkuja '
+                'DNS-server kõige rohkem ahela uuesti läbi käima?'),
+
+    p('Kui DNS ei vasta', h2),
+    p('Mis juhtub, kui DNS ei tööta? Kaablid on terved ja ruuterid saadavad pakette nagu ikka. Aga keegi ei leia enam nime '
+      'järgi aadressi üles. Kasutaja jaoks paistab see täpselt nii, nagu internet oleks katki.'),
+    p('Nii juhtus 2021. aasta oktoobris Facebookiga. Firma tegi oma võrgus seadistuse muudatuse, mille järel ülejäänud '
+      'internet ei leidnud enam teed Facebooki DNS-serveriteni. Umbes kuus tundi ei avanenud kogu maailmas Facebook, '
+      'Instagram ega WhatsApp. Serverid töötasid, lihtsalt keegi ei teadnud, kus need asuvad. Ajakirjanike sõnul ei '
+      'pääsenud osa töötajaid alguses isegi kontorisse, sest uksekaardid sõltusid samast võrgust.'),
+
+    p('HTTP: millest brauser ja server räägivad', h2),
+    p('Nüüd on IP-aadress käes ja paketid jõuavad serverini. Mida brauser serverile ütleb? Selleks on kokkulepe nimega '
+      '<b>HTTP</b> (<i>HyperText Transfer Protocol</i>). Ta on üllatavalt lihtne: tavaline tekst, mida võiks ka käsitsi '
+      'kirjutada. Brauser saadab <b>päringu</b>:'),
+    code('''
+GET /uudised HTTP/1.1
+Host: www.example.com
+'''),
+    p(c('GET') + ' tähendab „anna mulle“. Järgmisena tuleb, millist lehte tahetakse, ja teisel real, millise saidi oma. '
+      'Teine rida on vajalik, sest ühes serveris võib elada mitu saiti. Server vastab:'),
+    code('''
+HTTP/1.1 200 OK
+Content-Type: text/html
+
+<html>
+  <h1>Uudised</h1>
+  ...
+'''),
+    p('Vastuse esimeses reas on <b>olekukood</b>: kolmekohaline arv, mis ütleb, kuidas läks. 200 tähendab, et kõik on '
+      'korras. ' + c('Content-Type') + ' ütleb, mis sorti andmed tulevad: siin HTML, mõnikord pilt (' + c('image/png')
+      + ') või midagi muud. Pärast tühja rida tuleb leht ise.'),
+    table(['Kood', 'Nimi', 'Tähendus'], [
+        ['<b>200</b>', 'OK', 'Kõik on korras, siin on leht.'],
+        ['<b>301</b>', 'Moved Permanently', 'Leht on kolinud, uus aadress on see. Brauser läheb ise sinna.'],
+        ['<b>403</b>', 'Forbidden', 'Leht on olemas, aga sulle seda ei näidata.'],
+        ['<b>404</b>', 'Not Found', 'Sellist lehte ei ole.'],
+        ['<b>500</b>', 'Internal Server Error', 'Serveris läks midagi katki.'],
+    ], [WIDTH * 0.1, WIDTH * 0.3, WIDTH * 0.6]),
+    Spacer(1, 6),
+    p('Koodi esimene number ütleb rühma. Kahega algav kood tähendab, et kõik õnnestus, ja kolmega algav, et vastus asub '
+      'mujal. Nelja korral oli viga päringus: vale aadress või puudub luba. Viiega algav kood tähendab, et viga on '
+      'serveris. Kui näed 404, kirjutas keegi aadressi valesti või leht kustutati. Kui näed 500, ei saa sa ise midagi '
+      'teha, proovi hiljem uuesti.'),
+    p('Kui täidad vormi või logid sisse, kasutab brauser tavaliselt teist sõna, <b>POST</b>: „võta need andmed vastu“. '
+      'Kasutajanimi ja parool lähevad siis päringu sisse.'),
+
+    p('Üks leht, sada päringut', h2),
+    p('Lehte ei tule ühe päringuga. Esimene vastus on HTML ja sinna on kirja pandud, millised pildid, kujundus ja '
+      'programmid lehel veel on. Igaühe jaoks saadab brauser uue päringu. Uudisteportaali avaleht võib vajada üle saja '
+      'päringu. Brauser saadab neid mitu korraga, nii et kõik mahub sekundi või paari sisse.'),
+
+    CondPageBreak(220),
+    p('Aadressi osad', h2),
+    p('Nüüd saad lahti lugeda kogu veebiaadressi ehk <b>URL</b>-i:'),
+    code('https://pood.example.com/tooted/kingad?suurus=42'),
+    table(['Osa', 'Mis see on'], [
+        [c('https'), '<b>protokoll</b>: millist kokkulepet kasutada. https tähendab krüpteeritud HTTP-d.'],
+        [c('pood.example.com'), '<b>serveri nimi</b>, mille DNS teeb IP-aadressiks'],
+        [c('/tooted/kingad'), '<b>tee</b>: milline leht serveris. See läheb GET-i järele.'],
+        [c('?suurus=42'), '<b>parameetrid</b>: lisainfo, näiteks otsingusõna või valitud suurus. Ka see läheb '
+                          'GET-i järele.'],
+    ], [WIDTH * 0.32, WIDTH * 0.68]),
+    Spacer(1, 6),
+    proovi('3', 'Aadress on ' + c('https://www.example.com/otsing?q=kassid') + '. Mis nime küsib arvuti DNS-ilt? Mis '
+                'tuleb HTTP päringu esimesse ritta?'),
+    proovi('4', 'Klõpsad sõbra saadetud lingil ja näed 404. Mida see tähendab? Mis oleks teisiti, kui näeksid 500?'),
+
+    p('HTTP on postkaart', h2),
+    p('Esimeses osas saatsime raamatu postkaartidel. Postkaardil on üks häda: iga postiljon saab seda lugeda. HTTP päring '
+      'on tavaline tekst ja läbib teel kümmekond võõrast seadet: kohviku WiFi, pakkuja ruuterid, merekaabli otsad. Kui '
+      'logid kohviku WiFis sisse lehele, mis kasutab tavalist HTTP-d, läheb sinu parool läbi kohviku ruuteri lahtise '
+      'tekstina. Igaüks, kes selles võrgus pealt kuulab, näeb seda.'),
+    p('Lahendus on <b>HTTPS</b>. S tuleb sõnast <i>secure</i>, turvaline. Sisu on sama HTTP, aga enne teele saatmist see '
+      '<b>krüpteeritakse</b>: muudetakse segaseks, nii et lugeda saab ainult see, kellel on võti.'),
+
+    p('Krüpteerimine: Caesari šiffer', h2),
+    p('Üks vanimaid teadaolevaid näiteid pärineb Rooma väejuhilt Julius Caesarilt. Ta nihutas iga tähte tähestikus kolm '
+      'kohta edasi: A asemel D, B asemel E ja nii edasi. Tähestiku lõpus alustatakse otsast, nii et X-ist saab A. Võti on '
+      'siin arv 3.'),
+    code('''
+tavaline   A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+nihe 3     D E F G H I J K L M N O P Q R S T U V W X Y Z A B C
+
+TERE  →  WHUH
+'''),
+    p('Kes võtit teab, nihutab tagasi ja loeb. Kes ei tea, näeb ainult ' + c('WHUH') + '-i. Meie näidetes kasutame '
+      'ladina tähestikku A–Z ilma täpitähtedeta.'),
+    proovi('5', 'Dekrüpteeri võtmega 3: ' + c('FDHVDU') + '. Ülemine rida tabelis aitab: leia täht alumisest reast ja '
+                'loe, mis on selle kohal.'),
+    p('Caesari šifril on suur viga: võtmeid on ainult 25. Pealtkuulaja proovib kõik läbi ja paberil võtab see viis '
+      'minutit. Päris krüpteerimises on võti bittide jada, tänapäeval vähemalt 128 bitti. Mäletad esimesest osast: iga '
+      'lisabitt kahekordistab võimalusi. 128 bitiga on võtmeid 2<super>128</super>. Kui arvuti proovib miljard võtit sekundis, kulub '
+      'kõigi läbiproovimiseks umbes 800 miljardit korda rohkem aega, kui universum on olemas olnud.'),
+
+    p('Kuidas võtmes kokku leppida?', h2),
+    p('Siin on konks. Sina ja server pole kunagi kohtunud. Kui saadad võtme serverile, sõidab ka võti läbi kohviku WiFi '
+      'ja pealtkuulaja saab selle kätte. Kuidas leppida kokku saladuses, kui kõik kuulavad pealt?'),
+    p('Lahendus on nutikas. Kujuta ette, et server saadab sulle <b>lahtise tabaluku</b>. Seda lukku saab igaüks kinni '
+      'vajutada, aga avada saab seda ainult serveri võtmega, mis ei lahku kunagi serverist. Sina paned karpi uue '
+      'salajase võtme, vajutad serveri luku kinni ja saadad karbi tagasi. Pealtkuulaja näeb lukus karpi, aga avada ei saa. '
+      'Nüüd on salajane võti ainult sinul ja serveril ning kogu ülejäänud jutt krüpteeritakse sellega.'),
+    p('<b>See on lihtsustus.</b> Päriselt tehakse seda matemaatikaga, mitte karpidega. Mõte on aga sama ja see kõik '
+      'juhtub iga kord, kui avad HTTPS-lehe, mõne millisekundiga.'),
+
+    p('Sertifikaat: kas see on ikka pank?', h2),
+    p('Jääb veel üks oht. Mis siis, kui keegi kohviku WiFis teeskleb, et tema on ' + c('swedbank.ee') + ', ja saadab sulle '
+      'oma luku? Siis krüpteeriksid sa oma parooli hoolikalt just petise jaoks.'),
+    p('Selle vastu on <b>sertifikaat</b>. See on nagu ID-kaart: server näitab dokumenti, kus on kirjas „see lukk kuulub '
+      'nimele swedbank.ee“. Dokumendi on allkirjastanud <b>sertifitseerija</b>, firma, keda brauser usaldab. Üks '
+      'levinumaid on tasuta sertifikaate andev Let’s Encrypt. Sertifikaadi saab alles siis, kui on tõestanud, et nimi on '
+      'tema käes. Brauser kontrollib allkirja ja nime. Kui midagi ei klapi, näed suurt hoiatust „Teie ühendus ei ole '
+      'privaatne“. Sellisest hoiatusest ei tasu edasi klõpsata.'),
+    p('Sertifikaat kehtib piiratud aja, tavaliselt paar kuud kuni pool aastat, ja siis tuleb see uuendada. Nii ei saa '
+      'varastatud või kadunud võtmega kaua pahandust teha.'),
+
+    p('Mida lukk tähendab ja mida mitte', h2),
+    table(['Lukk tähendab', 'Lukk ei tähenda'], [
+        ['Keegi teel ei saa lugeda, mida sa saadad ja saad.', 'Et leht on aus. Ka petulehel võib olla lukk.'],
+        ['Parool ja lehe sisu on krüpteeritud.', 'Et keegi ei tea, millisel lehel sa käid.'],
+        ['Sertifikaat on antud just sellele nimele, mis on aadressiribal.', 'Et lehel kirjas olev info on õige.'],
+    ], [WIDTH * 0.5, WIDTH * 0.5]),
+    Spacer(1, 6),
+    p('Teine veerg vajab selgitust. Kooli võrgu haldur ei näe, millist videot sa YouTube’is vaatad või mida kirjutad. '
+      'Küll aga näeb ta enamasti, et sa käid ' + c('youtube.com') + '-is, sest arvuti küsis DNS-ilt just seda nime. '
+      'Ja petuleht ' + c('konto-kontroll.com') + ' saab täiesti korras sertifikaadi: sertifitseerija kontrollib ainult, '
+      'et nimi ' + c('konto-kontroll.com') + ' on petise käes. Lukk ei asenda aadressi lugemist. Loe nime paremalt '
+      'vasakule.'),
+    proovi('6', 'Kohvikus on tasuta WiFi ilma paroolita. Logid sisse lehele ' + c('https://www.example.com') + '. Mida '
+                'WiFi omanik näeb ja mida mitte?'),
+
+    CondPageBreak(260),
+    p('Kogu teekond: vajutad Enterit', h2),
+    table(['Samm', 'Mis toimub'], [
+        ['1. DNS', 'Brauser vaatab vahemälu. Kui aadressi pole, küsib pakkuja DNS-serverilt. Vastus: IP-aadress.'],
+        ['2. Ühendus', 'Arvuti saadab pakette selle IP-aadressini. Ruuterid näitavad teed.'],
+        ['3. Lukk', 'Server näitab sertifikaati ja brauser kontrollib seda. Lepitakse kokku salajane võti.'],
+        ['4. Päring', 'Brauser saadab krüpteeritud HTTP päringu, näiteks ' + c('GET /') + '.'],
+        ['5. Vastus', 'Server vastab koodiga 200 ja saadab HTML-i.'],
+        ['6. Ülejäänu', 'Brauser küsib pilte, kujundust ja programme, kümneid päringuid korraga.'],
+        ['7. Joonistamine', 'Brauser paneb kõik kokku ja joonistab lehe ekraanile.'],
+    ], [WIDTH * 0.2, WIDTH * 0.8]),
+    Spacer(1, 6),
+    p('Kõik seitse sammu mahuvad tavaliselt sekundisse. Kui leht järgmine kord laeb kolm sekundit ja sa ohkad, mõtle, '
+      'kui palju selle ajaga tehti.'),
+
+    CondPageBreak(200),
+    p('Mida tunnis teeme', h2),
+    *numbered([
+        '<b>Teooria.</b> Läbime selle konspekti: DNS, HTTP, olekukoodid, krüpteerimine ja lukk.',
+        '<b>Tööleht.</b> Täidad töölehe otse kursuse veebilehel ja saadad selle tunni lõpus aadressile '
+        '<b>mtsopo@taltech.ee</b>. Konspekti võid kasutada.',
+        '<b>Kodutöö.</b> Kodutöö tuleb saata hiljemalt <b>07.12 kell 23.59</b>. Ühe ülesande jaoks on vaja arvutit, '
+        'telefoni brauser seal ei sobi.',
+    ]),
+
+    CondPageBreak(400),
+    p('Sõnastik', h2),
+    table(['Sõna', 'Tähendus'], [
+        ['<b>domeen</b>', 'veebilehe nimi, näiteks err.ee'],
+        ['<b>tippdomeen</b>', 'nime viimane osa: .ee, .fi, .com'],
+        ['<b>DNS</b>', 'süsteem, mis teeb nimest IP-aadressi'],
+        ['<b>DNS-server</b>', 'server, kes nimedele aadresse otsib. Tavaliselt on see sinu internetipakkuja oma'],
+        ['<b>juurserver</b>', 'DNS-i tipp: teab, kes haldab iga tippdomeeni'],
+        ['<b>vahemälu</b>', 'meelde jäetud vastused, et sama asja ei peaks uuesti küsima'],
+        ['<b>TTL</b>', 'mitu sekundit vastust meeles hoida'],
+        ['<b>HTTP</b>', 'kokkulepe, kuidas brauser lehti küsib ja server neid saadab'],
+        ['<b>GET, POST</b>', 'päringu liigid: „anna mulle“ ja „võta need andmed vastu“'],
+        ['<b>olekukood</b>', 'vastuse kolmekohaline arv: 200, 301, 403, 404, 500'],
+        ['<b>URL</b>', 'veebiaadress: protokoll, serveri nimi, tee ja parameetrid'],
+        ['<b>krüpteerimine</b>', 'andmete muutmine segaseks, nii et lugeda saab ainult võtmega'],
+        ['<b>HTTPS</b>', 'krüpteeritud HTTP. Aadressiribal on siis lukk'],
+        ['<b>sertifikaat</b>', 'serveri „ID-kaart“, mis tõendab, et lukk kuulub sellele nimele'],
+        ['<b>sertifitseerija</b>', 'firma, kes sertifikaate välja annab ja keda brauser usaldab'],
+    ], [WIDTH * 0.25, WIDTH * 0.75]),
+
+    CondPageBreak(230),
+    p('„Proovi ise“ vastused', h2),
+    *numbered([
+        'Esimese aadressi omaniku domeen on ' + c('konto-kontroll.com') + ', see on petulink. Teise oma on '
+        + c('swedbank.ee') + ' ja see viib päris panka.',
+        '3600 : 600 = 6 korda.',
+        'DNS-ilt küsitakse ' + c('www.example.com') + '. Esimene rida on ' + c('GET /otsing?q=kassid HTTP/1.1') + '.',
+        '404: sellist lehte serveris pole, link on vale või leht kustutati. 500: viga on serveris endas ja sina ei saa '
+        'midagi parandada, proovi hiljem uuesti.',
+        c('FDHVDU') + ' → ' + c('CAESAR') + '.',
+        'Omanik näeb, et sa ühendusid serveriga ' + c('www.example.com') + ' (DNS-i küsimus ja serveri IP-aadress), ja '
+        'umbes, kui palju andmeid liigub. Ta ei näe sinu parooli, lehti, mida avad, ega nende sisu.',
+    ]),
+]
+
+
+def domain_row(i, url):
+    return row([p(c(url), label), Field(f'dom_{i}', 150), '', Field(f'dom_ok_{i}', 50)], [222, 150, 12, 50])
+
+
+tunnitoo_internet2 = [
+    p('Tunnitöö: DNS, HTTP ja HTTPS', title),
+    subtitle('12. tund', 'tööleht'),
+    row([p('Nimi', label_b), Field('nimi', 220), '', p('Kuupäev', label_b), Field('kuupaev', 110), ''],
+        [51, 220, 18, 51, 110, WIDTH + 12 - 450], PALE),
+    Spacer(1, 8),
+    p('Täida lahtrid otse kursuse veebilehel: ava fail nupuga „Vaata“, kirjuta vastused ja vajuta „Laadi täidetud PDF '
+      'alla“. Saada täidetud fail tunni lõpus aadressile <b>mtsopo@taltech.ee</b>. Konspekti võid kasutada.', intro),
+
+    p('1. Kelle aadress?', h2),
+    p('Leia iga aadressi omaniku domeen. Teise lahtrisse kirjuta <b>jah</b>, kui aadress viib ERR-i lehele '
+      + c('err.ee') + ', ja <b>ei</b>, kui mitte.'),
+    row([p('<b>Aadress</b>', label), p('<b>Omaniku domeen</b>', label), p('<b>ERR?</b>', label)], [222, 162, 50]),
+]
+DOMAINS = ['https://www.err.ee/uudised', 'https://sport.err.ee/', 'https://err.ee.uudised-tasuta.com/video',
+           'https://www.err-ee.info/', 'https://login.err.ee.konto.net/']
+for i, url in enumerate(DOMAINS):
+    tunnitoo_internet2.append(domain_row(i, url))
+
+DNS_STEPS = ['edu.ee server annab ' + c('tahvel.edu.ee') + ' IP-aadressi.',
+             'Arvuti küsib pakkuja DNS-serverilt: mis on ' + c('tahvel.edu.ee') + ' aadress?',
+             'Pakkuja DNS-server annab vastuse arvutile ja jätab selle meelde.',
+             'Juurserver vastab: .ee nimede kohta küsi .ee serverilt.',
+             '.ee server vastab: edu.ee nimede kohta küsi edu.ee serverilt.']
+tunnitoo_internet2 += [
+    Spacer(1, 6),
+    CondPageBreak(230),
+    p('2. DNS-i teekond', h2),
+    p('Arvuti avab lehe ' + c('tahvel.edu.ee') + ' ja keegi pole seda nime varem küsinud. Pane sammud õigesse '
+      'järjekorda: kirjuta igasse lahtrisse number 1 kuni 5.'),
+]
+for i, step in enumerate(DNS_STEPS):
+    tunnitoo_internet2.append(row([Field(f'dns_{i}', 30), '', p(step, label)], [30, 12, WIDTH - 42]))
+tunnitoo_internet2 += [
+    Spacer(1, 6),
+    row([p('Pinginaaber avab sama lehe minut hiljem. Mitu sammu viiest jääb nüüd ära?', label), Field('dns_ara', 50)],
+        [WIDTH - 60, 50]),
+    Spacer(1, 6),
+    question('Miks need sammud ära jäävad?', 'dns_miks', 32),
+
+    CondPageBreak(200),
+    p('3. Olekukoodid', h2),
+    p('Mis olekukoodi server igal juhul saadab? Valikud: 200, 301, 403, 404, 500.'),
+]
+STATUS = ['Leht avanes nagu tavaliselt.',
+          'Lingil olnud leht on kustutatud.',
+          'Kool vahetas lehe aadressi. Vanal aadressil ütleb server, kus leht nüüd on.',
+          'Serveri programmis on viga ja see jooksis kokku.',
+          'Proovid avada teise õpilase hinnete lehte. Server teab, kes sa oled, ja keelab.']
+for i, s in enumerate(STATUS):
+    tunnitoo_internet2.append(row([p(s, label), Field(f'kood_{i}', 50)], [WIDTH - 60, 50]))
+tunnitoo_internet2 += [
+    Spacer(1, 6),
+    CondPageBreak(220),
+    p('4. Aadress tükkideks', h2),
+    p('Aadress on ' + c('https://www.example.com/kursused/10it?nadal=12') + '. Kirjuta iga osa eraldi.'),
+    row([p('Protokoll', label), Field('url_prot', 120)], [130, 120]),
+    row([p('Serveri nimi', label), Field('url_nimi', 200)], [130, 200]),
+    row([p('Tee', label), Field('url_tee', 200)], [130, 200]),
+    row([p('Parameetrid', label), Field('url_param', 200)], [130, 200]),
+    row([p('HTTP päringu 1. rida', label), Field('url_get', 300)], [130, 300]),
+    Spacer(1, 6),
+
+    CondPageBreak(160),
+    p('5. Caesari šiffer', h2),
+    p('Võti on 3. Tabel on konspektis.'),
+    row([p('Dekrüpteeri ' + c('LQWHUQHW'), label), Field('caesar_lahti', 160)], [170, 160]),
+    row([p('Krüpteeri ' + c('PAKETT'), label), Field('caesar_kinni', 160)], [170, 160]),
+    Spacer(1, 10),
+
+    CondPageBreak(200),
+    p('6. Selgita oma sõnadega', h2),
+    question('<b>a)</b> Logid kohviku WiFis sisse kahele lehele: üks kasutab HTTP-d, teine HTTPS-i. Mida näeb '
+             'pealtkuulaja kummalgi juhul?', 'sel_a', 48),
+    question('<b>b)</b> Sõber ütleb: „Lehel on lukk, järelikult on see päris pank.“ Mida sa talle vastad?', 'sel_b', 48),
+]
+
+
+kodutoo_internet2 = [
+    p('Kodutöö: DNS, HTTP ja HTTPS', title),
+    subtitle('12. tund', 'kodutöö'),
+    row([p('Nimi', label_b), Field('nimi', 220), '', p('Kuupäev', label_b), Field('kuupaev', 110), ''],
+        [51, 220, 18, 51, 110, WIDTH + 12 - 450], PALE),
+    Spacer(1, 8),
+    p('Täida lahtrid otse kursuse veebilehel: ava fail nupuga „Vaata“, kirjuta vastused ja vajuta „Laadi täidetud PDF '
+      'alla“. Saada täidetud fail aadressile <b>mtsopo@taltech.ee</b> hiljemalt <b>07.12 kell 23.59</b>. Abiks on '
+      'konspekt. 2. ülesande jaoks on vaja arvutit.', intro),
+
+    p('1. Vajutad Enterit', h2),
+    p('Kirjutad aadressiribale ' + c('https://www.err.ee') + ' ja vajutad Enterit. Kirjelda oma sõnadega, mis juhtub igas '
+      'etapis. Ühest-kahest lausest piisab.'),
+]
+for key, name in [('dns', 'DNS'), ('yhendus', 'Ühendus'), ('lukk', 'Lukk'), ('paring', 'Päring'), ('vastus', 'Vastus')]:
+    kodutoo_internet2.append(row([p(f'<b>{name}</b>', label), Field(f'tee_{key}', WIDTH - 80, 30, True)],
+                                 [80, WIDTH - 80]))
+kodutoo_internet2 += [
+    Spacer(1, 6),
+    CondPageBreak(260),
+    p('2. Vaata lukku lähemalt', h2),
+    p('Ava arvutis mõni HTTPS-leht, mida sa tihti kasutad. Chrome’is klõpsa aadressi ees oleval ikoonil, siis „Ühendus on '
+      'turvaline“ ja „Sertifikaat on kehtiv“. Firefoxis ja Edge’is on tee sarnane. Kui keel on inglise, otsi sõnu '
+      '<i>Connection is secure</i> ja <i>Certificate</i>.'),
+    row([p('Leht (domeen)', label), Field('sert_leht', 220)], [150, 220]),
+    row([p('Kellele väljastatud', label), Field('sert_kellele', 220)], [150, 220]),
+    row([p('Väljastaja', label), Field('sert_valjastaja', 220)], [150, 220]),
+    row([p('Kehtib kuni', label), Field('sert_kuni', 220)], [150, 220]),
+    Spacer(1, 6),
+    question('Kas sertifikaadil olev nimi klapib aadressiribal olevaga? Miks brauser seda kontrollib?', 'sert_miks', 40),
+
+    CondPageBreak(200),
+    p('3. Murra šiffer', h2),
+    p('Said sõbralt sõnumi ' + c('RVOABTL CHOLABUUPS') + '. See on krüpteeritud Caesari šifriga, aga võtit sõber ei '
+      'öelnud. Võti on arv 1 kuni 25.'),
+    row([p('Võti', label), Field('murra_voti', 60)], [150, 60]),
+    row([p('Sõnum', label), Field('murra_sonum', 260)], [150, 260]),
+    row([p('Mitu võtit pead halvimal juhul proovima?', label), Field('murra_mitu', 60)], [250, 60]),
+    Spacer(1, 10),
+
+    CondPageBreak(220),
+    p('4. Miks päris võti on pikk', h2),
+    p('Päris krüpteerimises on võti bittide jada. Kirjuta ka arvutuskäik.'),
+    question('<b>a)</b> Mitu erinevat võtit on 32-bitisel võtmel?', 'bitt_a'),
+    question('<b>b)</b> Arvuti proovib miljard võtit sekundis. Mitu sekundit kulub halvimal juhul kõigi 32-bitiste '
+             'võtmete läbiproovimiseks?', 'bitt_b'),
+    question('<b>c)</b> Mitu korda rohkem võtmeid on 40-bitisel võtmel kui 32-bitisel?', 'bitt_c'),
+    question('<b>d)</b> Kui kaua kulub sama arvutiga kõigi 40-bitiste võtmete läbiproovimiseks? Anna vastus minutites.',
+             'bitt_d'),
+
+    CondPageBreak(160),
+    p('5. Vahemälu', h2),
+    question('<b>a)</b> Lehe DNS-vastuse TTL on 300 sekundit. Mitu korda tunnis peab pakkuja DNS-server kõige rohkem '
+             'uuesti küsima?', 'ttl_a'),
+    question('<b>b)</b> Firma kolis oma lehe uude serverisse. Vana DNS-vastuse TTL oli 86 400 sekundit. Mitu tundi võib '
+             'mõni kasutaja kõige kauem veel vanale aadressile minna?', 'ttl_b'),
+
+    CondPageBreak(150),
+    p('6. Mis on katki?', h2),
+    question('Kati arvutis ei avane ükski veebileht nime järgi, brauser kirjutab „Seda saiti ei leitud“. Kui ta '
+             'kirjutab aadressiribale otse mõne serveri IP-aadressi, tuleb server vastu. Mis on tõenäoliselt katki? '
+             'Põhjenda.', 'katki', 48),
+
+    CondPageBreak(170),
+    p('7. Lisaülesanne: mitu päringut?', h2),
+    question('Ava arvutis Chrome’is või Edge’is ' + c('www.err.ee') + ', vajuta F12 ja vali vaheleht <i>Network</i> '
+             '(„Võrk“). Laadi leht uuesti (F5). All vasakul on kirjas, mitu päringut (<i>requests</i>) tehti. Mitu neid '
+             'oli? Miks nii palju, kui avasid ainult ühe lehe?', 'lisa', 48),
+]
+
+
 BUILDS = {
     'protsessor-konspekt': ('Kuidas protsessor programmi täidab', protsessor),
     'kodutoo-protsessor': ('Kodutöö: protsessor', kodutoo),
@@ -1495,6 +1942,9 @@ BUILDS = {
     'internet-konspekt': ('Kuidas internet töötab', internet),
     'internet-1-konspekt': ('Kuidas internet töötab, 1. osa', internet1),
     'tunnitoo-internet': ('Rühmatöö: esitlus', tunnitoo_internet),
+    'internet-2-konspekt': ('Kuidas internet töötab, 2. osa', internet2),
+    'tunnitoo-internet-2': ('Tunnitöö: DNS, HTTP ja HTTPS', tunnitoo_internet2),
+    'kodutoo-internet-2': ('Kodutöö: DNS, HTTP ja HTTPS', kodutoo_internet2),
 }
 
 if __name__ == '__main__':
