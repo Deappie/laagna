@@ -108,7 +108,7 @@ const icons: Record<Item['type'], string> = {
       <div class="actions">
         {item.type === 'pdf' && (
           <>
-            <a class="btn primary" href={pdfViewer}>{t.viewPdf}</a>
+            <a class="btn primary" href={pdfViewer} target="_blank" rel="noopener">{t.viewPdf}</a>
             <a class="btn" href={fileUrl} download>{t.download}</a>
           </>
         )}
