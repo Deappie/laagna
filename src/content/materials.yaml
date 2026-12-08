@@ -266,6 +266,18 @@ posts:
         file: "kodutoo-internet-2.pdf"
         label: "Kodutöö: DNS, HTTP ja HTTPS (täida veebis ja saada 07.12 kell 23.59: mtsopo@taltech.ee)"
 
+  - title: "13. tund: turvalisus internetis"
+    course: 10it
+    date: 2026-12-08
+    text: "Arvuti suudab proovida 10 miljardit parooli sekundis. Kui kaua kulub sinu parooli äraarvamiseks? Täna arvutame, miks pikkus loeb rohkem kui keerulisus, vaatame, kuidas leht sinu parooli hoiab ja miks ühe lehe leke võib avada ka teised kontod. Räägime kaheastmelisest tuvastamisest (Smart-ID on just see) ja õpime ära tundma petukirju ja -SMS-e. Pärast teooriat jaguneme 4–5 meeskonda. Iga meeskond teeb ühe teema kohta kuni viieminutilise esitluse ja esitab selle klassile.\nRühmatöö: teemad ja reeglid on rühmatöö lehel. Saatke esitlus enne esitluste algust aadressile mtsopo@taltech.ee, kirja pange teema number ja kõigi meeskonnaliikmete nimed.\nKodutööd sel korral ei ole."
+    items:
+      - type: pdf
+        file: "turvalisus-konspekt.pdf"
+        label: "Konspekt: turvalisus internetis"
+      - type: pdf
+        file: "tunnitoo-turvalisus.pdf"
+        label: "Rühmatöö: esitlus (teemad ja reeglid; esitlus saata: mtsopo@taltech.ee)"
+
   - title: "1. tund: HTML-i alused"
     course: 11it
     date: 2026-09-08
