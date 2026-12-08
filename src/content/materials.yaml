@@ -582,3 +582,8 @@ posts:
       - type: pdf
         file: "kodutoo-sqlite.pdf"
         label: "Kodutöö: söökla server ja SQLite (täida veebis ja saada 07.12 kell 23.59: mtsopo@taltech.ee)"
+
+  - title: "13. tund: tegemata tööde järeletegemine"
+    course: 11it
+    date: 2026-12-08
+    text: "Täna uut teemat ei ole. Kui mõni varasem kodutöö või tunnitöö jäi tegemata või saatmata, on nüüd aeg see ära teha. Kõik materjalid ja failid on alles varasemate tundide all.\nSaada valmis töö aadressile mtsopo@taltech.ee ja kirjuta kirja, millise tunni töö see on."
